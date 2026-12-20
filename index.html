@@ -1,0 +1,41 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CredCheck - Trust Verification</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <h2>🛡️ CredCheck</h2>
+        <span>Digital Trust Checker</span>
+    </nav>
+
+    <main class="container">
+        <h1>Check Before You Trust</h1>
+        <p>Verify website credibility and identify suspicious links.</p>
+
+        <div class="checker">
+            <label for="website">Enter Website URL</label>
+            <input
+                type="text"
+                id="website"
+                placeholder="https://example.com"
+            >
+
+            <button onclick="checkWebsite()">Check Website</button>
+
+            <div id="result"></div>
+        </div>
+    </main>
+
+    <footer>
+        <p>© 2026 CredCheck | Digital Safety Project</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

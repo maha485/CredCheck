@@ -1,0 +1,100 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #0b1120;
+    color: white;
+    min-height: 100vh;
+}
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px 8%;
+    background: #111b2e;
+    border-bottom: 1px solid #26354d;
+}
+
+.navbar h2 {
+    color: #38bdf8;
+}
+
+.navbar span {
+    color: #94a3b8;
+}
+
+.container {
+    max-width: 850px;
+    margin: 100px auto;
+    padding: 20px;
+    text-align: center;
+}
+
+.container h1 {
+    font-size: 42px;
+    margin-bottom: 15px;
+}
+
+.container p {
+    color: #94a3b8;
+    margin-bottom: 35px;
+}
+
+.checker {
+    background: #172338;
+    padding: 40px;
+    border-radius: 15px;
+    border: 1px solid #334155;
+    text-align: left;
+}
+
+.checker label {
+    display: block;
+    margin-bottom: 12px;
+    font-weight: bold;
+}
+
+.checker input {
+    width: 100%;
+    padding: 16px;
+    border-radius: 8px;
+    border: 1px solid #475569;
+    background: #0b1120;
+    color: white;
+    font-size: 16px;
+    outline: none;
+}
+
+.checker button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 20px;
+    border: none;
+    border-radius: 8px;
+    background: #38bdf8;
+    color: #0b1120;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.checker button:hover {
+    background: #0ea5e9;
+}
+
+#result {
+    margin-top: 20px;
+    line-height: 1.7;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #64748b;
+}
