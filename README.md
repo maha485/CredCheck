@@ -1,31 +1,26 @@
-# CredCheck – Website Credibility Checker
+# CredCheck – Certificate Authenticity Verification System
 
-CredCheck is a MERN stack web application that checks website URLs for basic suspicious patterns and displays potential warnings before users visit them.
+## About the Project
 
-## Features
-
-- Website URL validation
-- HTTPS security check
-- Suspicious keyword detection in domain names
-- Subdomain pattern checking
-- Scan result display
-- Scan history stored in MongoDB
-- Responsive user interface
+CredCheck is a MERN Stack web application developed to verify the authenticity of certificates. It allows administrators to upload certificates, generate unique verification IDs and QR codes, and verify certificates easily.
 
 ## Technologies Used
 
-**Frontend**
-- React.js
-- Vite
-- HTML
-- CSS
-- JavaScript
+- **Frontend:** React.js, Vite, HTML, CSS, JavaScript
+- **Backend:** Node.js, Express.js
+- **Database:** MongoDB, Mongoose
+- **Authentication:** JWT, bcryptjs
+- **Other Tools:** Multer, QRCode
 
-**Backend**
-- Node.js
-- Express.js
-- MongoDB
-- Mongoose
+## Main Features
+
+- Admin Login and Authentication
+- Certificate Upload
+- Automatic Unique Verification ID Generation
+- QR Code Generation
+- Certificate Verification
+- Certificate Status Management (Valid / Revoked)
+- Admin Dashboard
 
 ## Project Structure
 
@@ -33,8 +28,11 @@ CredCheck is a MERN stack web application that checks website URLs for basic sus
 CredCheck/
 ├── backend/
 │   ├── models/
-│   │   └── Scan.js
+│   │   ├── Admin.js
+│   │   └── Certificate.js
+│   ├── uploads/
 │   ├── server.js
+│   ├── createAdmin.js
 │   └── package.json
 ├── frontend/
 │   ├── src/
@@ -67,6 +65,15 @@ Create a `.env` file inside the backend folder:
 ```env
 PORT=5000
 MONGO_URI=your_mongodb_connection_string
+ADMIN_USERNAME=your_admin_username
+ADMIN_PASSWORD=your_admin_password
+JWT_SECRET=your_secret_key
+```
+
+Create the admin account:
+
+```bash
+node createAdmin.js
 ```
 
 Start the backend:
@@ -87,55 +94,25 @@ npm run dev
 
 Open the local URL shown by Vite in your browser.
 
-## API Endpoints
+## Application Workflow
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/health` | Check backend status |
-| POST | `/api/check` | Check a website URL |
-| GET | `/api/history` | Retrieve scan history |
+1. Admin logs in.
+2. Admin uploads a certificate.
+3. The system generates a unique verification ID and QR code.
+4. Users scan the QR code or enter the verification ID.
+5. The system displays the certificate verification result.
+6. Admin can update the certificate status to Valid or Revoked.
 
-## CodeZero AI Usage
+## Purpose
 
-CodeZero AI was used as a development assistant during the project.
-
-### Activity 1 – Backend Code Explanation
-- Understood Express API routes and MongoDB integration.
-- Reviewed URL validation and scan history logic.
-- Verified the existing backend files.
-
-### Activity 2 – Backend Code Review
-- Reviewed backend readability and error handling.
-- Identified possible improvements in URL validation and API security.
-
-### Activity 3 – Frontend Code Review
-- Reviewed React components and CSS.
-- Identified improvements in validation, accessibility, and error messages.
-
-### Activity 4 – Testing Checklist
-- Generated test scenarios for URL validation, API responses, database history, and UI behavior.
-- Used the checklist to guide manual verification.
-
-### Activity 5 – Project Structure and Code Quality Review
-- Reviewed folder organization and naming conventions.
-- Identified improvements for maintainability, security, and testing.
-
-**Note:** CodeZero AI assisted with explanations, reviews, and testing suggestions. No project files were modified by these review activities.
-
-## Limitations
-
-- CredCheck uses basic heuristic checks.
-- It does not connect to a real-time phishing or malware database.
-- It does not guarantee that a website is safe or malicious.
-- Results should be treated as preliminary warnings only.
+The main purpose of CredCheck is to reduce certificate fraud and make certificate verification simple, fast and reliable.
 
 ## Future Improvements
 
-- Integration with trusted website reputation APIs.
-- Improved URL and domain validation.
-- Rate limiting and stronger API security.
-- Automated backend testing.
-- Pagination for scan history.
+- Deploy the application online.
+- Improve certificate security.
+- Add advanced verification features.
+- Improve admin dashboard functionality.
 
 ## Author
 
