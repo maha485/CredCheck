@@ -2,7 +2,31 @@
 import { useEffect, useState } from "react";
 import "./App.css";
 
-const API = "http://localhost:5000/api";
+// Backend API
+const API = "http://127.0.0.1:5000/api";
+
+// Common API request handler
+async function apiRequest(endpoint, options = {}) {
+  let response;
+
+  try {
+    response = await fetch(`${API}${endpoint}`, options);
+  } catch (error) {
+    throw new Error(
+      `Cannot connect to backend. Check whether the backend is running on port 5000. (${error.message})`
+    );
+  }
+
+  let data;
+
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error(`Invalid server response. Status: ${response.status}`);
+  }
+
+  return { response, data };
+}
 
 function App() {
   const certificateId = window.location.pathname.startsWith("/verify/")
@@ -15,6 +39,7 @@ function App() {
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+
   const [form, setForm] = useState({
     studentName: "",
     certificateName: "",
@@ -29,7 +54,7 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [loginLoading, setLoginLoading] = useState(false);
 
-  // Clear expired login session
+  // Logout
   const logout = () => {
     localStorage.removeItem("credcheck_admin_token");
     setToken("");
@@ -41,11 +66,12 @@ function App() {
   // Admin Login
   const handleLogin = async (e) => {
     e.preventDefault();
+
     setLoginLoading(true);
     setMessage("");
 
     try {
-      const response = await fetch(`${API}/admin/login`, {
+      const { response, data } = await apiRequest("/admin/login", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
@@ -53,36 +79,33 @@ function App() {
         body: JSON.stringify({ username, password })
       });
 
-      const data = await response.json();
-
-      if (data.success) {
+      if (response.ok && data.success) {
         localStorage.setItem("credcheck_admin_token", data.token);
         setToken(data.token);
         setUsername("");
         setPassword("");
         setMessage("Admin login successful!");
       } else {
-        setMessage(data.message || "Login failed.");
+        setMessage(data.message || `Login failed (${response.status}).`);
       }
-    } catch {
-      setMessage("Unable to connect to backend.");
+    } catch (error) {
+      console.error("LOGIN ERROR:", error);
+      setMessage(error.message);
     } finally {
       setLoginLoading(false);
     }
   };
 
-  // Fetch Certificates (Admin Only)
+  // Fetch Certificates
   const fetchCertificates = async () => {
     if (!token) return;
 
     try {
-      const response = await fetch(`${API}/certificates`, {
+      const { response, data } = await apiRequest("/certificates", {
         headers: {
           Authorization: `Bearer ${token}`
         }
       });
-
-      const data = await response.json();
 
       if (response.status === 401) {
         logout();
@@ -90,33 +113,43 @@ function App() {
         return;
       }
 
-      if (data.success) {
-        setCertificates(data.certificates);
+      if (response.ok && data.success) {
+        setCertificates(data.certificates || []);
       } else {
         setMessage(data.message || "Unable to fetch certificates.");
       }
-    } catch {
-      setMessage("Unable to connect to backend.");
+    } catch (error) {
+      console.error("FETCH CERTIFICATES ERROR:", error);
+      setMessage(error.message);
     }
   };
 
   // Public Certificate Verification
   const verifyCertificate = async () => {
     try {
-      const response = await fetch(
-        `${API}/certificates/verify/${certificateId}`
+      const { response, data } = await apiRequest(
+        `/certificates/verify/${encodeURIComponent(certificateId)}`
       );
 
-      const data = await response.json();
-      setResult(data);
-    } catch {
+      if (response.ok) {
+        setResult(data);
+      } else {
+        setResult({
+          success: false,
+          message: data.message || "Certificate verification failed."
+        });
+      }
+    } catch (error) {
+      console.error("VERIFICATION ERROR:", error);
+
       setResult({
         success: false,
-        message: "Unable to connect to server."
+        message: error.message
       });
     }
   };
 
+  // Load dashboard or verification page
   useEffect(() => {
     if (certificateId) {
       verifyCertificate();
@@ -125,7 +158,7 @@ function App() {
     }
   }, [certificateId, token]);
 
-  // Upload Certificate (Admin Only)
+  // Upload Certificate
   const handleUpload = async (e) => {
     e.preventDefault();
 
@@ -146,15 +179,16 @@ function App() {
     setMessage("");
 
     try {
-      const response = await fetch(`${API}/certificates/upload`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`
-        },
-        body: formData
-      });
-
-      const data = await response.json();
+      const { response, data } = await apiRequest(
+        "/certificates/upload",
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`
+          },
+          body: formData
+        }
+      );
 
       if (response.status === 401) {
         logout();
@@ -162,7 +196,7 @@ function App() {
         return;
       }
 
-      if (data.success) {
+      if (response.ok && data.success) {
         setMessage("Certificate uploaded successfully!");
         setResult(data);
 
@@ -175,22 +209,24 @@ function App() {
 
         setFile(null);
         e.target.reset();
-        fetchCertificates();
+
+        await fetchCertificates();
       } else {
         setMessage(data.message || "Upload failed.");
       }
-    } catch {
-      setMessage("Backend connection failed.");
+    } catch (error) {
+      console.error("UPLOAD ERROR:", error);
+      setMessage(error.message);
     } finally {
       setLoading(false);
     }
   };
 
-  // Update Certificate Status (Admin Only)
+  // Update Certificate Status
   const updateStatus = async (id, status) => {
     try {
-      const response = await fetch(
-        `${API}/certificates/${id}/status`,
+      const { response, data } = await apiRequest(
+        `/certificates/${encodeURIComponent(id)}/status`,
         {
           method: "PATCH",
           headers: {
@@ -201,22 +237,21 @@ function App() {
         }
       );
 
-      const data = await response.json();
-
       if (response.status === 401) {
         logout();
         setMessage("Session expired. Please login again.");
         return;
       }
 
-      if (data.success) {
-        fetchCertificates();
-        setMessage("Certificate status updated.");
+      if (response.ok && data.success) {
+        await fetchCertificates();
+        setMessage("Certificate status updated successfully.");
       } else {
         setMessage(data.message || "Unable to update status.");
       }
-    } catch {
-      setMessage("Unable to update certificate.");
+    } catch (error) {
+      console.error("UPDATE STATUS ERROR:", error);
+      setMessage(error.message);
     }
   };
 
@@ -232,6 +267,7 @@ function App() {
         <main className="verify-container">
           <div className="verify-card">
             <h1>Certificate Verification</h1>
+
             <p>Verification ID: {certificateId}</p>
 
             {!result ? (
@@ -309,12 +345,14 @@ function App() {
         <main className="main-content">
           <section className="upload-card">
             <h2>Admin Login</h2>
+
             <p className="section-description">
               Enter your admin credentials to continue.
             </p>
 
             <form onSubmit={handleLogin}>
               <label>Username</label>
+
               <input
                 type="text"
                 required
@@ -324,6 +362,7 @@ function App() {
               />
 
               <label>Password</label>
+
               <input
                 type="password"
                 required
@@ -353,8 +392,10 @@ function App() {
     <div className="app">
       <nav className="navbar">
         <h2>CredCheck</h2>
+
         <div style={{ display: "flex", alignItems: "center", gap: "15px" }}>
           <span>Admin Dashboard</span>
+
           <button className="refresh-btn" onClick={logout}>
             Logout
           </button>
@@ -363,7 +404,9 @@ function App() {
 
       <header className="hero">
         <p className="eyebrow">DIGITAL TRUST PLATFORM</p>
+
         <h1>Verify Every Certificate.</h1>
+
         <p>
           Upload, manage and verify certificates with unique IDs and QR codes.
         </p>
@@ -372,12 +415,14 @@ function App() {
       <main className="main-content">
         <section className="upload-card">
           <h2>Upload New Certificate</h2>
+
           <p className="section-description">
             Enter certificate details below.
           </p>
 
           <form onSubmit={handleUpload}>
             <label>Student Name</label>
+
             <input
               required
               value={form.studentName}
@@ -388,6 +433,7 @@ function App() {
             />
 
             <label>Certificate Name</label>
+
             <input
               required
               value={form.certificateName}
@@ -398,6 +444,7 @@ function App() {
             />
 
             <label>Institution</label>
+
             <input
               required
               value={form.institution}
@@ -408,6 +455,7 @@ function App() {
             />
 
             <label>Issue Date</label>
+
             <input
               type="date"
               required
@@ -418,6 +466,7 @@ function App() {
             />
 
             <label>Certificate File (PDF, PNG, JPG)</label>
+
             <input
               type="file"
               accept=".pdf,.png,.jpg,.jpeg"
@@ -463,6 +512,7 @@ function App() {
           <div className="dashboard-heading">
             <div>
               <h2>Certificate Dashboard</h2>
+
               <p className="section-description">
                 Manage uploaded certificates.
               </p>
